@@ -1,0 +1,34 @@
+name: Build Mod
+
+on: push
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Забираем репозиторий
+        uses: actions/checkout@v4
+
+      - name: Распаковываем template.zip
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y unzip
+          unzip -o template.zip -d .
+
+      - name: Ставим Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Собираем мод
+        run: |
+          chmod +x gradlew
+          ./gradlew build --no-daemon
+
+      - name: Сохраняем готовый мод
+        uses: actions/upload-artifact@v4
+        with:
+          name: mod-jar
+          path: build/libs/*.jar
+          
