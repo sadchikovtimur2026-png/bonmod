@@ -5,30 +5,31 @@ on: push
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
-      - name: Забираем репозиторий
+      - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Распаковываем template.zip
+      - name: Unzip template.zip
         run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y unzip
-          unzip -o template.zip -d .
+          unzip -o template.zip
+          rm template.zip
 
-      - name: Ставим Java 17
+      - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
 
-      - name: Собираем мод
+      - name: Build with Gradle
         run: |
           chmod +x gradlew
-          ./gradlew build --no-daemon
+          ./gradlew build
 
-      - name: Сохраняем готовый мод
+      - name: Save ready mod
         uses: actions/upload-artifact@v4
         with:
           name: mod-jar
           path: build/libs/*.jar
+          
           
